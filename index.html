@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>❤️</title>
+  <title>❤️ 张雅清</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
       background: linear-gradient(135deg, #ffe0e6, #ffd1dc, #ffe8ec);
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
     }
@@ -20,33 +21,36 @@
       border-radius: 12px;
       box-shadow: 0 8px 32px rgba(200, 100, 120, 0.3);
       opacity: 0;
-      transform: scale(0) rotate(-30deg);
-      animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-      min-width: 120px;
-      overflow: hidden;
+      transform: scale(0);
+      transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      white-space: nowrap;
     }
 
-    @keyframes popIn {
-      0%   { opacity: 0; transform: scale(0) rotate(-30deg); }
-      100% { opacity: 1; transform: scale(1) rotate(var(--rot)); }
+    .window.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .window.final {
+      transition: all 3s ease-in-out;
     }
 
     .window-titlebar {
       background: linear-gradient(135deg, #ff6b8a, #ff4d6d);
-      padding: 10px 14px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      border-radius: 12px 12px 0 0;
     }
 
     .window-dots {
-      display: flex; gap: 6px;
+      display: flex; gap: 5px;
     }
 
     .window-dots span {
-      width: 12px; height: 12px;
+      width: 10px; height: 10px;
       border-radius: 50%;
-      background: rgba(255,255,255,0.6);
     }
 
     .window-dots span:nth-child(1) { background: #ffb3c1; }
@@ -54,13 +58,12 @@
     .window-dots span:nth-child(3) { background: #06d6a0; }
 
     .window-body {
-      padding: 16px 20px;
+      padding: 10px 14px;
       text-align: center;
       color: #e74c3c;
-      font-size: 18px;
+      font-size: 15px;
       font-weight: bold;
-      letter-spacing: 2px;
-      white-space: nowrap;
+      letter-spacing: 1px;
     }
 
     .heart-particle {
@@ -69,15 +72,35 @@
       animation: floatUp 4s ease-out forwards;
       font-size: 24px;
       opacity: 0;
+      z-index: 9999;
     }
 
     @keyframes floatUp {
       0%   { opacity: 1; transform: translateY(0) scale(0.5) rotate(0deg); }
       100% { opacity: 0; transform: translateY(-100vh) scale(1.5) rotate(360deg); }
     }
+
+    .big-heart {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: min(15vw, 120px);
+      opacity: 0;
+      animation: fadeInCenter 2s ease forwards;
+      animation-delay: 3.5s;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes fadeInCenter {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+      100% { opacity: 0.25; transform: translate(-50%, -50%) scale(1); }
+    }
   </style>
 </head>
 <body>
+
+<div class="big-heart">❤️</div>
 
 <script>
   const messages = [
@@ -117,45 +140,81 @@
     "张雅清，每天都超喜欢你 💞",
   ];
 
-  let count = 0;
-  const maxWindows = 50;
-
   function rand(min, max) { return Math.random() * (max - min) + min; }
 
-  function createWindow() {
-    if (count >= maxWindows) return;
-    count++;
+  // Heart parametric equation
+  function heartX(t) {
+    return 16 * Math.pow(Math.sin(t), 3);
+  }
 
-    const el = document.createElement("div");
-    el.className = "window";
+  function heartY(t) {
+    return -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+  }
 
-    const x = rand(0, window.innerWidth - 170);
-    const y = rand(0, window.innerHeight - 90);
-    const rot = rand(-15, 15);
-    el.style.left = x + "px";
-    el.style.top  = y + "px";
-    el.style.setProperty("--rot", rot + "deg");
-    el.style.animationDelay = count * 0.05 + "s";
-    el.style.zIndex = count;
+  const totalWindows = 50;
+  const windows = [];
 
-    el.innerHTML = `
-      <div class="window-titlebar">
-        <div class="window-dots"><span></span><span></span><span></span></div>
-      </div>
-      <div class="window-body">${messages[Math.floor(Math.random() * messages.length)]}</div>
-    `;
+  function buildHeartPositions() {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const scale = Math.min(W, H) / 40;
+    const cx = W / 2;
+    const cy = H / 2 - scale * 0.5;
+    return Array.from({ length: totalWindows }, (_, i) => {
+      const t = (i / totalWindows) * Math.PI * 2;
+      return {
+        x: cx + heartX(t) * scale,
+        y: cy + heartY(t) * scale,
+        t: t,
+      };
+    });
+  }
 
-    document.body.appendChild(el);
+  let heartPositions = buildHeartPositions();
+  window.addEventListener("resize", () => {
+    heartPositions = buildHeartPositions();
+  });
 
-    // Slight wobble after appearing
-    setTimeout(() => {
-      el.style.transition = "transform 3s ease-in-out";
-      el.style.transform = `scale(1.03) rotate(${rot + rand(-3,3)}deg)`;
-    }, 600 + count * 50);
+  function createAllWindows() {
+    heartPositions = buildHeartPositions();
 
-    setTimeout(() => {
-      el.style.transform = `scale(1) rotate(${rot}deg)`;
-    }, 3600 + count * 50);
+    for (let i = 0; i < totalWindows; i++) {
+      const pt = heartPositions[i];
+      const msg = messages[i % messages.length];
+      const el = document.createElement("div");
+      el.className = "window";
+
+      // Estimate size for centering (we'll measure after render)
+      const estimatedW = Math.max(130, msg.length * 16 + 28);
+      const estimatedH = 58;
+
+      el.style.left = pt.x + "px";
+      el.style.top  = pt.y + "px";
+      el.style.zIndex = i;
+
+      el.innerHTML = `
+        <div class="window-titlebar">
+          <div class="window-dots"><span></span><span></span><span></span></div>
+        </div>
+        <div class="window-body">${msg}</div>
+      `;
+
+      document.body.appendChild(el);
+      windows.push({ el, pt, idx: i });
+
+      // Staggered pop-in
+      const delay = i * 60;
+      setTimeout(() => {
+        el.classList.add("show");
+      }, delay);
+
+      // Gentle wobble after all settled
+      setTimeout(() => {
+        el.classList.add("final");
+        const rot = rand(-3, 3);
+        el.style.transform = `scale(1.04) rotate(${rot}deg)`;
+      }, delay + 800);
+    }
   }
 
   function spawnHeart() {
@@ -169,44 +228,31 @@
     setTimeout(() => heart.remove(), 6000);
   }
 
-  // Cascade windows
-  const interval = setInterval(() => {
-    createWindow();
-    if (count >= maxWindows) clearInterval(interval);
-  }, 80);
+  function burstHearts(x, y) {
+    for (let i = 0; i < 5; i++) {
+      const heart = document.createElement("div");
+      heart.className = "heart-particle";
+      heart.textContent = ["❤️", "💕", "💖", "💘", "💝", "💗", "💓", "💞"][Math.floor(Math.random() * 8)];
+      heart.style.left = (x + rand(-40, 40)) + "px";
+      heart.style.top  = (y + rand(-40, 40)) + "px";
+      heart.style.animationDuration = rand(2, 4) + "s";
+      heart.style.animationName = "floatUp";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 5000);
+    }
+  }
+
+  // Start
+  createAllWindows();
 
   // Floating hearts
   setInterval(spawnHeart, 300);
 
-  // Tap to add more
-  document.addEventListener("click", (e) => {
-    for (let i = 0; i < 3; i++) {
-      const heart = document.createElement("div");
-      heart.className = "heart-particle";
-      heart.textContent = ["❤️", "💕", "💖", "💘", "💝", "💗", "💓", "💞"][Math.floor(Math.random() * 8)];
-      heart.style.left = (e.clientX + rand(-30, 30)) + "px";
-      heart.style.top  = (e.clientY + rand(-30, 30)) + "px";
-      heart.style.animationDuration = rand(2, 4) + "s";
-      heart.style.animationName = "floatUp";
-      document.body.appendChild(heart);
-      setTimeout(() => heart.remove(), 5000);
-    }
-  });
-
-  // Touch on mobile
+  // Click / touch
+  document.addEventListener("click", (e) => burstHearts(e.clientX, e.clientY));
   document.addEventListener("touchstart", (e) => {
-    const touch = e.touches[0];
-    for (let i = 0; i < 3; i++) {
-      const heart = document.createElement("div");
-      heart.className = "heart-particle";
-      heart.textContent = ["❤️", "💕", "💖", "💘", "💝", "💗", "💓", "💞"][Math.floor(Math.random() * 8)];
-      heart.style.left = (touch.clientX + rand(-30, 30)) + "px";
-      heart.style.top  = (touch.clientY + rand(-30, 30)) + "px";
-      heart.style.animationDuration = rand(2, 4) + "s";
-      heart.style.animationName = "floatUp";
-      document.body.appendChild(heart);
-      setTimeout(() => heart.remove(), 5000);
-    }
+    const t = e.touches[0];
+    burstHearts(t.clientX, t.clientY);
   });
 </script>
 </body>
