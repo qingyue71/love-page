@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>❤️</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: linear-gradient(135deg, #ffe0e6, #ffd1dc, #ffe8ec);
+      height: 100vh;
+      overflow: hidden;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+
+    .window {
+      position: absolute;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(200, 100, 120, 0.3);
+      opacity: 0;
+      transform: scale(0) rotate(-30deg);
+      animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      min-width: 120px;
+      overflow: hidden;
+    }
+
+    @keyframes popIn {
+      0%   { opacity: 0; transform: scale(0) rotate(-30deg); }
+      100% { opacity: 1; transform: scale(1) rotate(var(--rot)); }
+    }
+
+    .window-titlebar {
+      background: linear-gradient(135deg, #ff6b8a, #ff4d6d);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .window-dots {
+      display: flex; gap: 6px;
+    }
+
+    .window-dots span {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.6);
+    }
+
+    .window-dots span:nth-child(1) { background: #ffb3c1; }
+    .window-dots span:nth-child(2) { background: #ffd166; }
+    .window-dots span:nth-child(3) { background: #06d6a0; }
+
+    .window-body {
+      padding: 16px 20px;
+      text-align: center;
+      color: #e74c3c;
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    .heart-particle {
+      position: absolute;
+      pointer-events: none;
+      animation: floatUp 4s ease-out forwards;
+      font-size: 24px;
+      opacity: 0;
+    }
+
+    @keyframes floatUp {
+      0%   { opacity: 1; transform: translateY(0) scale(0.5) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(-100vh) scale(1.5) rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+<script>
+  const messages = [
+    "张雅清 ❤️",
+    "雅清，我喜欢你 💕",
+    "张雅清，我好喜欢你 💖",
+    "雅清，做我女朋友吧 💗",
+    "张雅清，超喜欢你 💘",
+    "雅清，喜欢到不行 💝",
+    "张雅清，每一天都想你 💓",
+    "雅清，你最特别 💞",
+    "张雅清，陪在你身边 💕",
+    "雅清，看着你笑就好 💖",
+    "张雅清，你真好 💘",
+    "雅清，心动了 💗",
+    "雅清，一直在一起吧 💝",
+    "张雅清，和你一起很开心 💞",
+    "雅清，你真好看 💓",
+    "张雅清，我喜欢你~ 💕",
+    "雅清，恋爱吧 💘",
+    "张雅清，今天也想你 💝",
+    "雅清，明天也想你 💗",
+    "张雅清，天天都想你 💞",
+    "雅清，就要赖着你 💓",
+    "张雅清，你是我的小太阳 💕",
+    "雅清，超甜 💖",
+    "张雅清，想和你去看海 💘",
+    "雅清，想和你吃好吃的 💝",
+    "张雅清，你的笑容最美了 💗",
+    "雅清，你是唯一 💞",
+    "张雅清，一眼就是你 💓",
+    "雅清，喜欢你很久了 💕",
+    "张雅清，爱你哟 💖",
+    "雅清宝贝 💘",
+    "张雅清，你是最好看的 💝",
+    "雅清，今天更爱你了 💗",
+    "张雅清，每天都超喜欢你 💞",
+  ];
+
+  let count = 0;
+  const maxWindows = 50;
+
+  function rand(min, max) { return Math.random() * (max - min) + min; }
+
+  function createWindow() {
+    if (count >= maxWindows) return;
+    count++;
+
+    const el = document.createElement("div");
+    el.className = "window";
+
+    const x = rand(0, window.innerWidth - 170);
+    const y = rand(0, window.innerHeight - 90);
+    const rot = rand(-15, 15);
+    el.style.left = x + "px";
+    el.style.top  = y + "px";
+    el.style.setProperty("--rot", rot + "deg");
+    el.style.animationDelay = count * 0.05 + "s";
+    el.style.zIndex = count;
+
+    el.innerHTML = `
+      <div class="window-titlebar">
+        <div class="window-dots"><span></span><span></span><span></span></div>
+      </div>
+      <div class="window-body">${messages[Math.floor(Math.random() * messages.length)]}</div>
+    `;
+
+    document.body.appendChild(el);
+
+    // Slight wobble after appearing
+    setTimeout(() => {
+      el.style.transition = "transform 3s ease-in-out";
+      el.style.transform = `scale(1.03) rotate(${rot + rand(-3,3)}deg)`;
+    }, 600 + count * 50);
+
+    setTimeout(() => {
+      el.style.transform = `scale(1) rotate(${rot}deg)`;
+    }, 3600 + count * 50);
+  }
+
+  function spawnHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart-particle";
+    heart.textContent = ["❤️", "💕", "💖", "💘", "💝", "💗", "💓", "💞"][Math.floor(Math.random() * 8)];
+    heart.style.left = rand(0, window.innerWidth - 30) + "px";
+    heart.style.bottom = "-30px";
+    heart.style.animationDuration = rand(3, 6) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 6000);
+  }
+
+  // Cascade windows
+  const interval = setInterval(() => {
+    createWindow();
+    if (count >= maxWindows) clearInterval(interval);
+  }, 80);
+
+  // Floating hearts
+  setInterval(spawnHeart, 300);
+
+  // Tap to add more
+  document.addEventListener("click", (e) => {
+    for (let i = 0; i < 3; i++) {
+      const heart = document.createElement("div");
+      heart.className = "heart-particle";
+      heart.textContent = ["❤️", "💕", "💖", "💘", "💝", "💗", "💓", "💞"][Math.floor(Math.random() * 8)];
+      heart.style.left = (e.clientX + rand(-30, 30)) + "px";
+      heart.style.top  = (e.clientY + rand(-30, 30)) + "px";
+      heart.style.animationDuration = rand(2, 4) + "s";
+      heart.style.animationName = "floatUp";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 5000);
+    }
+  });
+
+  // Touch on mobile
+  document.addEventListener("touchstart", (e) => {
+    const touch = e.touches[0];
+    for (let i = 0; i < 3; i++) {
+      const heart = document.createElement("div");
+      heart.className = "heart-particle";
+      heart.textContent = ["❤️", "💕", "💖", "💘", "💝", "💗", "💓", "💞"][Math.floor(Math.random() * 8)];
+      heart.style.left = (touch.clientX + rand(-30, 30)) + "px";
+      heart.style.top  = (touch.clientY + rand(-30, 30)) + "px";
+      heart.style.animationDuration = rand(2, 4) + "s";
+      heart.style.animationName = "floatUp";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 5000);
+    }
+  });
+</script>
+</body>
+</html>
